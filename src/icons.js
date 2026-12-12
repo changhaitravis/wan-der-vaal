@@ -96,3 +96,21 @@ export function getIconFor(infoSys) {
   const font = getFontIconFor(infoSys);
   return { image, font: font ? `${font} fa-2x` : null };
 }
+
+/**
+ * Decides which icon a card actually shows, given the image filename (if
+ * any) that already failed to load in that card.
+ *
+ * Bundled images may be missing (e.g. public/images/ not committed), so a
+ * failed image falls back to the Font Awesome icon instead of leaving a
+ * broken <img>. Tracking the failed filename rather than a boolean means
+ * a card reused for a different system/image tries the new image instead
+ * of staying stuck on the fallback, while the same missing file is not
+ * retried. Systems with no font icon get the generic cube.
+ */
+export function getDisplayIcon(icon, failedImage) {
+  if (icon && icon.image && icon.image !== failedImage) {
+    return { image: icon.image, font: null };
+  }
+  return { image: null, font: (icon && icon.font) || 'fa fa-cube fa-2x' };
+}

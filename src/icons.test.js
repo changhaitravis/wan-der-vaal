@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getIconFor } from './icons.js';
+import { getDisplayIcon, getIconFor } from './icons.js';
 import systems from './data.json';
 
 describe('getIconFor', () => {
@@ -22,6 +22,45 @@ describe('getIconFor', () => {
   it('returns nulls for unknown systems and null input', () => {
     expect(getIconFor({ Name: 'Nope', keywords: ['zzz'] })).toEqual({ image: null, font: null });
     expect(getIconFor(null)).toEqual({ image: null, font: null });
+  });
+});
+
+describe('getDisplayIcon', () => {
+  it('shows the bundled image when it has not failed to load', () => {
+    const icon = getIconFor({ Name: 'Infosphere', keywords: [], front_end: 'Terminal' });
+    expect(getDisplayIcon(icon, null)).toEqual({ image: 'infosphere.jpg', font: null });
+  });
+
+  it('falls back to the Font Awesome icon when the image fails to load', () => {
+    const icon = getIconFor({ Name: 'Infosphere', keywords: [], front_end: 'Terminal' });
+    const shown = getDisplayIcon(icon, 'infosphere.jpg');
+    expect(shown.image).toBeNull();
+    expect(shown.font).toContain('fa-terminal');
+  });
+
+  it('falls back to the generic cube when there is no font icon either', () => {
+    const icon = getIconFor({ Name: 'Infosphere', keywords: [] });
+    expect(getDisplayIcon(icon, 'infosphere.jpg')).toEqual({
+      image: null,
+      font: 'fa fa-cube fa-2x'
+    });
+  });
+
+  it('tries a different image after a previous one failed', () => {
+    // Card reused for another image-backed system: the earlier failure
+    // must not stick to the new image.
+    const icon = { image: 'other.jpg', font: 'fa fa-globe fa-2x' };
+    expect(getDisplayIcon(icon, 'infosphere.jpg')).toEqual({
+      image: 'other.jpg',
+      font: null
+    });
+  });
+
+  it('shows the font icon for systems without an image', () => {
+    const icon = getIconFor({ Name: 'The Vox', keywords: ['tv'] });
+    const shown = getDisplayIcon(icon, null);
+    expect(shown.image).toBeNull();
+    expect(shown.font).toContain('fa-tv');
   });
 });
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import systemsData from './data.json';
-import { getIconFor } from './icons.js';
+import { getDisplayIcon, getIconFor } from './icons.js';
 import './styles.css';
 
 const SORT_OPTIONS = [
@@ -61,6 +61,12 @@ function sortKeyFor(sys, key) {
 
 function SystemCard({ sys }) {
   const icon = getIconFor(sys);
+  // Filename of this card's bundled image if it failed to load (e.g. the
+  // file is missing from public/images/); the card then shows the Font
+  // Awesome fallback instead of a broken <img>. Keyed by filename so a
+  // different image is still tried if the system/icon changes.
+  const [failedImage, setFailedImage] = useState(null);
+  const shownIcon = getDisplayIcon(icon, failedImage);
   const goUrl = buildUrl(sys.Url);
   const subSystems = Object.entries(sys.SubSystems || {}).filter(([, sub]) => buildUrl(sub.Url));
 
@@ -68,10 +74,14 @@ function SystemCard({ sys }) {
     <article className="card">
       <div className="card-main">
         <div className="card-icon">
-          {icon.image ? (
-            <img src={`images/${icon.image}`} alt="" />
+          {shownIcon.image ? (
+            <img
+              src={`images/${shownIcon.image}`}
+              alt=""
+              onError={() => setFailedImage(shownIcon.image)}
+            />
           ) : (
-            <i className={icon.font || 'fa fa-cube fa-2x'} aria-hidden="true" />
+            <i className={shownIcon.font} aria-hidden="true" />
           )}
         </div>
         <div className="card-text">
