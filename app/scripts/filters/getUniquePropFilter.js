@@ -1,28 +1,27 @@
-'use strict'; 
- 
- angular.module('wanDerVaal')
- .filter('getUniqueProp', function() {
-    return function(input, key) {
-        if(input){
-            var unique = {};
-            var uniqueList = [];
-            for(var i = 0; i < input.length; i++){
-                if(input[i][key]){
-                    var userGroupsArray;
-                    if(typeof input[i][key] === 'string'){
-                        userGroupsArray = [input[i][key] ];
-                    }else{
-                        userGroupsArray = input[i][key] ;
-                    }
-                    for(var j = 0; j < userGroupsArray.length; j++){
-                        if(typeof unique[userGroupsArray[j]] === "undefined"){
-                            unique[userGroupsArray[j]] = "";
-                            uniqueList.push(userGroupsArray[j]);
-                        }
-                    }
-                }
-            }
-            return uniqueList;
+'use strict';
+
+angular.module('wanDerVaal')
+.filter('getUniqueProp', function () {
+  return function (input, key) {
+    if (!Array.isArray(input) || !key) {
+      return [];
+    }
+    var unique = {};
+    var uniqueList = [];
+    for (var i = 0; i < input.length; i++) {
+      var item = input[i];
+      if (!item || !item[key]) {
+        continue;
+      }
+      var values = Array.isArray(item[key]) ? item[key] : [item[key]];
+      for (var j = 0; j < values.length; j++) {
+        var value = values[j];
+        if (!Object.prototype.hasOwnProperty.call(unique, value)) {
+          unique[value] = true;
+          uniqueList.push(value);
         }
-    };
-}); 
+      }
+    }
+    return uniqueList;
+  };
+});
