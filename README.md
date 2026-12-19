@@ -1,15 +1,38 @@
 # wan-der-vaal
-An Information Systems and Resources launcher Desktop App powered by Electron and Angular-Material
 
-This project is generated with [yo angular generator](https://github.com/yeoman/generator-angular)
-version 0.15.1.
+An Information Systems and Resources launcher Desktop App powered by Electron and Angular-Material.
 
-## Build & development
+## Prerequisites
 
-Run `grunt` for building and `grunt serve:electron` for preview.
+- Node.js and npm
+- Bower (`npm install -g bower`) and Grunt CLI (`npm install -g grunt-cli`) for the legacy AngularJS/Grunt build
+- Electron installed locally or globally to run as a desktop app
 
-To run in electron, do `grunt build` then `cd dist` to navigate to the built web application, then run `electron .`. Make sure the electron node module is installed.
+## Setup
+
+```bash
+npm install
+bower install
+```
+
+## Build & Development
+
+- Run `grunt` to build the project.
+- Run `grunt serve:electron` for preview.
+- To run in Electron manually, run `grunt build`, then `cd dist && electron .`.
+
+## Configuration (`app/data.json`)
+
+The launcher reads system entries from `app/data.json`. Each entry is an object supporting fields such as:
+
+- `Name`, `Description`, `OwnedBy` (`{ "Name": "..." }`)
+- `front_end`, `back_end`, `data_store`, `keywords` (used for filtering and icon matching)
+- `UserGroups` (array of strings)
+- `Url` (`{ "protocol": "https", "Prod": "example.com" }` or a URL string)
+- `Documentation` (`{ "protocol": "https", "url": "docs.example.com" }` or a URL string)
+- `SubSystems` (map of subsystem names to `{ "Description": "...", "Url": ... }`)
+- `defunct` (boolean; hidden by default unless **Show All Information Systems** is toggled on)
 
 ## Testing
 
-Running `grunt test` will run the unit tests with karma.
+Run `grunt test` (or `npm test`) to execute the Karma/Jasmine unit tests.

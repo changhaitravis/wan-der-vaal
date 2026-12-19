@@ -11,5 +11,5 @@
     "angular-mocks": "^1.5.3"
   },
   "appPath": "app",
-  "moduleName": "gcatomIntraApp"
+  "moduleName": "wanDerVaal"
 }
