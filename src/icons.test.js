@@ -15,8 +15,19 @@ describe('getIconFor', () => {
     expect(getIconFor({ Name: 'The Vox', keywords: ['tv'] }).font).toContain('fa-tv');
   });
 
+  it('maps payment keyword to the valid Font Awesome class', () => {
+    expect(getIconFor({ Name: 'Billing', keywords: ['payment'] }).font).toBe('fa fa-credit-card fa-2x');
+  });
+
   it('falls back to front_end when no keyword matches', () => {
     expect(getIconFor({ Name: 'Nope', keywords: ['zzz'], front_end: 'global' }).font).toContain('fa-globe');
+  });
+
+  it('ignores non-string keywords and Object.prototype keys', () => {
+    expect(getIconFor({ Name: 'toString', keywords: [null, 42, 'constructor', 'toString'] })).toEqual({
+      image: null,
+      font: null
+    });
   });
 
   it('returns nulls for unknown systems and null input', () => {
