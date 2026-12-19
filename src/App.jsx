@@ -14,11 +14,13 @@ function buildUrl(url) {
   if (typeof url === 'string') {
     return /^https?:\/\//i.test(url) ? url : `https://${url}`;
   }
-  if (url.Prod) {
-    const protocol = url.protocol || 'https';
-    return `${protocol}://${url.Prod}`;
+  const host = url.Prod || url.url;
+  if (!host) return null;
+  if (/^https?:\/\//i.test(host)) {
+    return host;
   }
-  return null;
+  const protocol = url.protocol || 'https';
+  return `${protocol}://${host}`;
 }
 
 function openLink(url) {
@@ -68,6 +70,7 @@ function SystemCard({ sys }) {
   const [failedImage, setFailedImage] = useState(null);
   const shownIcon = getDisplayIcon(icon, failedImage);
   const goUrl = buildUrl(sys.Url);
+  const helpUrl = buildUrl(sys.Documentation);
   const subSystems = Object.entries(sys.SubSystems || {}).filter(([, sub]) => buildUrl(sub.Url));
 
   return (
@@ -117,6 +120,11 @@ function SystemCard({ sys }) {
             Go!
           </button>
         )}
+        {helpUrl && (
+          <button type="button" className="btn" onClick={() => openLink(sys.Documentation)}>
+            Help
+          </button>
+        )}
       </div>
     </article>
   );
@@ -155,11 +163,12 @@ export default function App() {
     );
   }, [searchText, typeFilter, userGroupFilter, sortKey, showDefunct]);
 
-  const hasFilters = searchText || typeFilter || userGroupFilter;
+  const hasFilters = Boolean(searchText || typeFilter || userGroupFilter || sortKey !== 'name');
   const clearFilters = () => {
     setSearchText('');
     setTypeFilter('');
     setUserGroupFilter('');
+    setSortKey('name');
   };
 
   return (
