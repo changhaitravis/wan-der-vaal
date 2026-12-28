@@ -8,7 +8,7 @@ const images = {
 };
 
 const fontIcons = {
-  payment: 'fa credit-card',
+  payment: 'fa fa-credit-card',
   linode: 'fa fa-linode',
   'address book': 'fa fa-address-book',
   directory: 'fa fa-address-book',
@@ -61,8 +61,11 @@ const fontIcons = {
 };
 
 function getImagePathFor(infoSys) {
-  if (typeof infoSys.Name === 'string' && images[infoSys.Name.toLowerCase()]) {
-    return images[infoSys.Name.toLowerCase()];
+  if (typeof infoSys.Name === 'string') {
+    const key = infoSys.Name.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(images, key)) {
+      return images[key];
+    }
   }
   return null;
 }
@@ -71,16 +74,22 @@ function getFontIconFor(infoSys) {
   // First check for a keyword match.
   if (Array.isArray(infoSys.keywords)) {
     for (const kw of infoSys.keywords) {
-      const icon = fontIcons[String(kw).toLowerCase()];
-      if (icon) return icon;
+      if (typeof kw === 'string') {
+        const key = kw.toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(fontIcons, key)) {
+          return fontIcons[key];
+        }
+      }
     }
   }
   // Then fall back to front-end / back-end / data store.
   for (const field of ['front_end', 'back_end', 'data_store']) {
     const value = infoSys[field];
     if (typeof value === 'string') {
-      const icon = fontIcons[value.toLowerCase()];
-      if (icon) return icon;
+      const key = value.toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(fontIcons, key)) {
+        return fontIcons[key];
+      }
     }
   }
   return null;

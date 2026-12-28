@@ -5,6 +5,17 @@ const { app, BrowserWindow, shell } = require('electron');
 
 let mainWindow = null;
 
+function openSafeExternal(targetUrl) {
+  try {
+    const parsed = new URL(targetUrl);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      shell.openExternal(targetUrl);
+    }
+  } catch {
+    // Ignore malformed or unsupported URLs.
+  }
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
@@ -27,7 +38,7 @@ function createWindow() {
 
   // Open external links in the system browser instead of a new window.
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url);
+    openSafeExternal(details.url);
     return { action: 'deny' };
   });
 
@@ -50,7 +61,7 @@ app.on('open-file', (event, url) => {
 
 app.on('open-url', (event, url) => {
   event.preventDefault();
-  shell.openExternal(url);
+  openSafeExternal(url);
 });
 
 app.whenReady().then(createWindow);
